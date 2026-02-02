@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI, UMKM & Transformasi Digital</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #065A82;
+            --secondary: #1C7293;
+            --accent: #21295C;
+            --light: #F5F5F5;
+            --gold: #F39C12;
+            --text: #2C3E50;
+            --text-light: #7F8C8D;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            overflow: hidden;
+            background: linear-gradient(135deg, #0a4d68 0%, #088395 100%);
+            color: var(--text);
+        }
+
+        .presentation-container {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        .slide {
+            width: 90vw;
+            height: 90vh;
+            max-width: 1200px;
+            max-height: 675px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.4);
+            position: absolute;
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .slide.active {
+            opacity: 1;
+            transform: translateY(0);
+            z-index: 10;
+        }
+
+        .slide-content {
+            flex: 1;
+            padding: 60px 80px 120px 80px;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: var(--secondary) var(--light);
+        }
+
+        .slide-content::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .slide-content::-webkit-scrollbar-track {
+            background: var(--light);
+        }
+
+        .slide-content::-webkit-scrollbar-thumb {
+            background: var(--secondary);
+            border-radius: 4px;
+        }
+
+        /* Navigation */
+        .nav-controls {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            display: flex;
+            gap: 15px;
+            z-index: 100;
+            background: rgba(255, 255, 255, 0.98);
+            padding: 12px 25px;
+            border-radius: 50px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.25);
+            backdrop-filter: blur(15px);
+            border: 2px solid rgba(6, 90, 130, 0.1);
+        }
+
+        .nav-btn {
+            width: 45px;
+            height: 45px;
+            border: none;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .nav-btn:hover {
+            background: var(--secondary);
+            transform: scale(1.1);
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .slide-counter {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        /* Typography */
+        .slide-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 48px;
+            font-weight: 900;
+            color: var(--primary);
+            margin-bottom: 30px;
+            line-height: 1.2;
+            position: relative;
+            padding-left: 20px;
+        }
+
+        .slide-title::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 6px;
+            height: 100%;
+            background: var(--accent);
+            border-radius: 3px;
+        }
+
+        .subtitle {
+            font-size: 20px;
+            color: var(--text-light);
+            margin-bottom: 40px;
+            font-style: italic;
+        }
+
+        .section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--accent);
+            margin: 30px 0 20px 0;
+        }
+
+        /* Special Slides */
+        .title-slide {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .title-slide .main-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 64px;
+            font-weight: 900;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            animation: fadeInUp 0.8s ease;
+        }
+
+        .title-slide .main-subtitle {
+            font-size: 24px;
+            opacity: 0.9;
+            animation: fadeInUp 0.8s ease 0.2s both;
+        }
+
+        .accent-slide {
+            background: linear-gradient(135deg, var(--accent) 0%, var(--primary) 100%);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .accent-slide .big-icon {
+            font-size: 80px;
+            margin-bottom: 30px;
+            animation: bounce 1s ease infinite;
+        }
+
+        .accent-slide .highlight-text {
+            font-family: 'Playfair Display', serif;
+            font-size: 56px;
+            font-weight: 900;
+            margin: 20px 0;
+        }
+
+        .accent-slide .gold-text {
+            color: var(--gold);
+        }
+
+        /* Content Elements */
+        .info-box {
+            background: linear-gradient(135deg, rgba(28, 114, 147, 0.1) 0%, rgba(6, 90, 130, 0.05) 100%);
+            padding: 30px;
+            border-radius: 15px;
+            margin: 20px 0;
+            border-left: 5px solid var(--secondary);
+        }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin: 30px 0;
+        }
+
+        .card {
+            background: var(--light);
+            padding: 30px;
+            border-radius: 15px;
+            transition: all 0.3s ease;
+            border-top: 4px solid var(--secondary);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-icon {
+            font-size: 40px;
+            margin-bottom: 15px;
+        }
+
+        .card-title {
+            font-weight: 700;
+            font-size: 20px;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .card-desc {
+            color: var(--text-light);
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        .stat-box {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        .stat-number {
+            font-family: 'Playfair Display', serif;
+            font-size: 72px;
+            font-weight: 900;
+            margin-bottom: 10px;
+        }
+
+        .stat-label {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin: 30px 0;
+        }
+
+        .comparison-box {
+            padding: 30px;
+            border-radius: 15px;
+        }
+
+        .comparison-box.bad {
+            background: linear-gradient(135deg, rgba(231, 76, 60, 0.1) 0%, rgba(192, 57, 43, 0.05) 100%);
+            border-left: 5px solid #e74c3c;
+        }
+
+        .comparison-box.good {
+            background: linear-gradient(135deg, rgba(39, 174, 96, 0.1) 0%, rgba(30, 132, 73, 0.05) 100%);
+            border-left: 5px solid #27ae60;
+        }
+
+        .comparison-title {
+            font-weight: 700;
+            font-size: 18px;
+            margin-bottom: 15px;
+        }
+
+        .comparison-box.bad .comparison-title {
+            color: #c0392b;
+        }
+
+        .comparison-box.good .comparison-title {
+            color: #1e8449;
+        }
+
+        .list-item {
+            padding: 15px 0;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+            font-size: 16px;
+            line-height: 1.8;
+        }
+
+        .list-item:last-child {
+            border-bottom: none;
+        }
+
+        .highlight-box {
+            background: var(--gold);
+            color: white;
+            padding: 25px 40px;
+            border-radius: 15px;
+            font-weight: 700;
+            font-size: 20px;
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        .module-card {
+            background: var(--light);
+            padding: 25px;
+            border-radius: 15px;
+            margin: 15px 0;
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+            border-left: 5px solid var(--primary);
+            transition: all 0.3s ease;
+        }
+
+        .module-card:hover {
+            transform: translateX(10px);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .module-icon {
+            font-size: 36px;
+            flex-shrink: 0;
+        }
+
+        .module-content {
+            flex: 1;
+        }
+
+        .module-label {
+            font-size: 12px;
+            color: var(--text-light);
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .module-title {
+            font-weight: 700;
+            font-size: 20px;
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+
+        .module-desc {
+            font-size: 14px;
+            color: var(--text-light);
+            line-height: 1.6;
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .slide-content {
+                padding: 40px 30px 100px 30px;
+            }
+
+            .slide-title {
+                font-size: 36px;
+            }
+
+            .title-slide .main-title {
+                font-size: 40px;
+            }
+
+            .card-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .comparison-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .nav-controls {
+                bottom: 15px;
+                right: 15px;
+                padding: 8px 15px;
+                gap: 10px;
+            }
+
+            .nav-btn {
+                width: 40px;
+                height: 40px;
+                font-size: 16px;
+            }
+
+            .slide-counter {
+                font-size: 13px;
+            }
+        }
+
+        /* Keyboard hint */
+        .keyboard-hint {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-size: 13px;
+            color: var(--text-light);
+            z-index: 100;
+            backdrop-filter: blur(10px);
+            animation: fadeInUp 0.5s ease;
+        }
+    </style>
+</head>
+<body>
+    <div class="keyboard-hint">
+        ⌨️ Gunakan tombol ← → atau klik navigasi
+    </div>
+
+    <div class="presentation-container">
+        <!-- Slide 1: Title -->
+        <div class="slide title-slide active">
+            <div class="slide-content">
+                <h1 class="main-title">AI, UMKM, & TRANSFORMASI DIGITAL</h1>
+                <p class="main-subtitle">Menguasai Keterampilan Digital untuk Kesuksesan Bisnis</p>
+            </div>
+        </div>
+
+        <!-- Slide 2: Apa itu AI -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2 class="slide-title">Apa Itu AI (Artificial Intelligence)?</h2>
+                
+                <div class="info-box">
+                    <p style="font-size: 18px; line-height: 1.8;">
+                        <strong>AI atau Kecerdasan Buatan</strong> adalah kemampuan mesin/komputer untuk menirukan cara berpikir manusia. 
+                        Program yang bisa <strong>"belajar"</strong> dan <strong>"membuat keputusan"</strong> seperti manusia.
+                    </p>
+                </div>
+
+                <h3 class="section-title">Contoh AI dalam Kehidupan Sehari-hari:</h3>
+                
+                <div class="list-item"><strong>📺 YouTube</strong> - Merekomendasikan video sesuai minat Anda</div>
+                <div class="list-item"><strong>📱 Instagram</strong> - Menampilkan konten yang Anda sukai</div>
+                <div class="list-item"><strong>🗺️ Google Maps</strong> - Memperkirakan waktu dan rute terbaik</div>
+                <div class="list-item"><strong>🤖 ChatGPT & Claude</strong> - Menulis, menjawab, dan membuat konten</div>
+            </div>
+        </div>
+
+        <!-- Slide 3: Mengapa AI Penting -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2 class="slide-title">Mengapa AI Penting?</h2>
+
+                <div class="card-grid">
+                    <div class="card">
+                        <div class="card-icon">⏰</div>
+                        <h3 class="card-title">HEMAT WAKTU</h3>
+                        <p class="card-desc">AI mengotomasi pekerjaan berulang sehingga Anda bisa fokus pada hal yang lebih kreatif dan strategis.</p>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon">💪</div>
+                        <h3 class="card-title">HEMAT TENAGA</h3>
+                        <p class="card-desc">Pekerjaan yang biasanya butuh 5 jam bisa selesai dalam 30 menit dengan bantuan AI.</p>
+                    </div>
+                </div>
+
+                <div class="stat-box">
+                    <div class="stat-number">80%</div>
+                    <div class="stat-label">Penghematan waktu dengan menggunakan AI untuk konten bisnis</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 4: Apa itu UMKM -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2 class="slide-title">Apa Itu UMKM?</h2>
+                <p class="subtitle">UMKM = Usaha Mikro, Kecil, dan Menengah</p>
+
+                <div class="card-grid">
+                    <div class="card">
+                        <div class="card-icon">🏪</div>
+                        <h3 class="card-title">Usaha Mikro</h3>
+                        <p class="card-desc">Bisnis sangat kecil:<br>
+                        • Jualan kue rumahan<br>
+                        • Toko kelontong<br>
+                        • Pedagang kopi keliling</p>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon">🏬</div>
+                        <h3 class="card-title">Usaha Kecil</h3>
+                        <p class="card-desc">Bisnis dengan karyawan:<br>
+                        • Toko pakaian<br>
+                        • Bengkel motor<br>
+                        • Warung makan</p>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon">🏭</div>
+                        <h3 class="card-title">Usaha Menengah</h3>
+                        <p class="card-desc">Bisnis berkembang:<br>
+                        • Pabrik keramik<br>
+                        • Toko furniture<br>
+                        • Restoran bercabang</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 5: Pentingnya UMKM -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2 class="slide-title">Mengapa UMKM Penting?</h2>
+
+                <div class="stat-box" style="margin-bottom: 30px;">
+                    <h3 style="font-size: 28px; margin-bottom: 10px;">UMKM adalah TULANG PUNGGUNG Ekonomi Indonesia</h3>
+                </div>
+
+                <h3 class="section-title">Tantangan UMKM Saat Ini:</h3>
+                
+                <div class="list-item">❌ Sulit menjangkau pelanggan (promosi terbatas)</div>
+                <div class="list-item">❌ Kesulitan membuat konten berkualitas</div>
+                <div class="list-item">❌ Tidak tahu cara menjual online efektif</div>
+                <div class="list-item">❌ Kesulitan mengatur waktu</div>
+            </div>
+        </div>
+
+        <!-- Slide 6: AI Sebagai Solusi -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2 class="slide-title">AI Sebagai Solusi untuk UMKM</h2>
+
+                <div class="comparison-grid">
+                    <div class="comparison-box bad">
+                        <h3 class="comparison-title">❌ MASALAH #1</h3>
+                        <p>Sulit membuat konten yang menarik. Konten membosankan = pembeli tidak tertarik.</p>
+                    </div>
+                    <div class="comparison-box good">
+                        <h3 class="comparison-title">✅ SOLUSI AI</h3>
+                        <p>Buat caption persuasif dan gambar profesional dalam hitungan menit!</p>
+                    </div>
+                </div>
+
+                <div class="comparison-grid">
+                    <div class="comparison-box bad">
+                        <h3 class="comparison-title">❌ MASALAH #2</h3>
+                        <p>Budget marketing terbatas. Tidak ada dana untuk designer atau copywriter.</p>
+                    </div>
+                    <div class="comparison-box good">
+                        <h3 class="comparison-title">✅ SOLUSI AI</h3>
+                        <p>AI menggantikan tim profesional dengan budget hampir nol!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 7: Keuntungan AI -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2 class="slide-title">Keuntungan AI untuk UMKM</h2>
+
+                <div class="card-grid">
+                    <div class="card">
+                        <div class="card-icon">📝</div>
+                        <h3 class="card-title">Caption Engaging</h3>
+                        <p class="card-desc">Tulis caption menarik dalam 1 menit</p>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon">🎨</div>
+                        <h3 class="card-title">Desain Profesional</h3>
+                        <p class="card-desc">Generate gambar berkualitas gratis</p>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon">💡</div>
+                        <h3 class="card-title">Strategi Promosi</h3>
+                        <p class="card-desc">Dapatkan ide angle promosi terbaik</p>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon">⚡</div>
+                        <h3 class="card-title">Konten Profesional</h3>
+                        <p class="card-desc">Tampilan seperti buatan profesional</p>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon">⏰</div>
+                        <h3 class="card-title">Hemat Waktu</h3>
+                        <p class="card-desc">Efisiensi hingga 80%</p>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon">💰</div>
+                        <h3 class="card-title">Hemat Budget</h3>
+                        <p class="card-desc">Tidak perlu tim marketing mahal</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 8: Kunci Sukses -->
+        <div class="slide accent-slide">
+            <div class="slide-content">
+                <div class="big-icon">🔑</div>
+                <h2 style="font-size: 36px; color: white; margin-bottom: 20px;">KUNCI SUKSES:</h2>
+                <h1 class="highlight-text">Membuat <span class="gold-text">PROMPT</span> yang Baik</h1>
+                <p class="subtitle" style="color: rgba(255,255,255,0.9); font-size: 22px; margin-top: 30px;">
+                    Prompt adalah jembatan antara ide Anda dan hasil yang diinginkan
+                </p>
+                <div class="highlight-box" style="background: rgba(255,255,255,0.2); margin-top: 40px;">
+                    Prompt yang detail = Hasil yang mantap!
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 9: Contoh Prompt -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2 class="slide-title">Prompt Buruk vs Prompt Bagus</h2>
+
+                <div class="comparison-grid">
+                    <div class="comparison-box bad">
+                        <h3 class="comparison-title">❌ PROMPT BURUK</h3>
+                        <p style="font-style: italic; margin: 15px 0; padding: 15px; background: rgba(255,255,255,0.5); border-radius: 8px;">
+                            "Buat caption untuk jualan baju"
+                        </p>
+                        <p><strong>Hasil:</strong> Caption generic, tidak menarik, tidak jelas target audience</p>
+                    </div>
+                    <div class="comparison-box good">
+                        <h3 class="comparison-title">✅ PROMPT BAGUS</h3>
+                        <p style="font-size: 13px; margin: 15px 0; padding: 15px; background: rgba(255,255,255,0.5); border-radius: 8px; line-height: 1.8;">
+                            "Buatkan caption Instagram untuk toko kaos oversized 'COZY VIBES' yang menargetkan anak muda 16-25 tahun aesthetic. 
+                            Kaos putih, katun tebal, harga 89rb.<br><br>
+                            Caption harus:<br>
+                            • Relatable & humor<br>
+                            • Ada pertanyaan engagement<br>
+                            • Include emoji<br>
+                            • Max 250 karakter<br>
+                            • Ada call-to-action<br><br>
+                            Tone: casual & friendly"
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 10: Karakteristik Prompt Baik -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2 class="slide-title">Karakteristik Prompt yang Baik</h2>
+
+                <div class="card-grid">
+                    <div class="card" style="border-top-color: var(--secondary);">
+                        <div class="card-icon">1️⃣</div>
+                        <h3 class="card-title">SPESIFIK</h3>
+                        <p class="card-desc">Jelaskan detail produk, target audience, dan tone yang diinginkan</p>
+                    </div>
+                    <div class="card" style="border-top-color: var(--accent);">
+                        <div class="card-icon">2️⃣</div>
+                        <h3 class="card-title">TERSTRUKTUR</h3>
+                        <p class="card-desc">Berikan instruksi step-by-step atau format yang jelas</p>
+                    </div>
+                    <div class="card" style="border-top-color: var(--primary);">
+                        <div class="card-icon">3️⃣</div>
+                        <h3 class="card-title">KONTEKSTUAL</h3>
+                        <p class="card-desc">Jelaskan untuk platform apa konten ini (Instagram, TikTok, dll)</p>
+                    </div>
+                    <div class="card" style="border-top-color: #27ae60;">
+                        <div class="card-icon">4️⃣</div>
+                        <h3 class="card-title">TERARAH</h3>
+                        <p class="card-desc">Sertakan contoh atau referensi yang diinginkan</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 11: 4 Modul -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2 class="slide-title">4 Modul Pembelajaran Praktis</h2>
+
+                <div class="module-card">
+                    <div class="module-icon">📝</div>
+                    <div class="module-content">
+                        <div class="module-label">MODUL 01</div>
+                        <h3 class="module-title">Deskripsi Produk</h3>
+                        <p class="module-desc">Membuat deskripsi persuasif yang conversion-friendly</p>
+                    </div>
+                </div>
+
+                <div class="module-card">
+                    <div class="module-icon">📱</div>
+                    <div class="module-content">
+                        <div class="module-label">MODUL 02</div>
+                        <h3 class="module-title">Caption Media Sosial</h3>
+                        <p class="module-desc">Caption engaging + generate gambar promosi AI</p>
+                    </div>
+                </div>
+
+                <div class="module-card">
+                    <div class="module-icon">🎁</div>
+                    <div class="module-content">
+                        <div class="module-label">MODUL 03</div>
+                        <h3 class="module-title">Paket Promo</h3>
+                        <p class="module-desc">Merancang promo menarik tapi tetap menguntungkan</p>
+                    </div>
+                </div>
+
+                <div class="module-card">
+                    <div class="module-icon">🎨</div>
+                    <div class="module-content">
+                        <div class="module-label">MODUL 04</div>
+                        <h3 class="module-title">Brief Desain Poster</h3>
+                        <p class="module-desc">Membuat brief untuk poster visual eye-catching</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 12: Mengapa Harus Belajar -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2 class="slide-title">Mengapa Kalian Harus Belajar Ini?</h2>
+
+                <div class="card-grid">
+                    <div class="card">
+                        <div class="card-icon">🌟</div>
+                        <h3 class="card-title">Skill Paling Dicari</h3>
+                        <p class="card-desc">Kemampuan membuat konten viral = golden ticket di era digital</p>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon">❤️</div>
+                        <h3 class="card-title">Bantu Orang Terdekat</h3>
+                        <p class="card-desc">Orangtua atau teman yang punya bisnis bisa Anda bantu berkembang</p>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon">💼</div>
+                        <h3 class="card-title">Peluang Bisnis</h3>
+                        <p class="card-desc">Buka jasa content creator atau marketing AI consultant</p>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon">🚀</div>
+                        <h3 class="card-title">AI adalah Tools</h3>
+                        <p class="card-desc">Yang sukses di era AI adalah yang bisa menggunakan AI dengan baik</p>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon">⚡</div>
+                        <h3 class="card-title">Praktis & Langsung Apply</h3>
+                        <p class="card-desc">Bukan teori! Langsung bisa diaplikasikan untuk bisnis nyata</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 13: Output -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2 class="slide-title">Apa yang Akan Kalian Hasilkan?</h2>
+
+                <div class="list-item">
+                    <strong>📅 Hari 1 - Modul 1:</strong> 5 deskripsi produk persuasif
+                </div>
+                <div class="list-item">
+                    <strong>📅 Hari 2 - Modul 2:</strong> 10 caption + 5 desain gambar promosi
+                </div>
+                <div class="list-item">
+                    <strong>📅 Hari 3 - Modul 3:</strong> 3 strategi promo dengan konten lengkap
+                </div>
+                <div class="list-item">
+                    <strong>📅 Hari 4 - Modul 4:</strong> 5 brief desain poster profesional
+                </div>
+
+                <div class="highlight-box" style="margin-top: 40px;">
+                    🎯 TOTAL: Konten siap pakai untuk 1 produk/UMKM yang langsung bisa menghasilkan sales!
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 14: Filosofi -->
+        <div class="slide accent-slide">
+            <div class="slide-content">
+                <div class="big-icon">💡</div>
+                <h2 style="font-size: 32px; color: white; margin-bottom: 20px;">FILOSOFI PEMBELAJARAN</h2>
+                <h1 class="highlight-text">MASTER PROMPT = <span class="gold-text">MASTER KONTEN</span></h1>
+                
+                <div style="margin-top: 40px; text-align: left; max-width: 700px; margin-left: auto; margin-right: auto;">
+                    <div class="list-item" style="color: white; border-color: rgba(255,255,255,0.2);">
+                        ✓ Memahami apa yang Anda inginkan
+                    </div>
+                    <div class="list-item" style="color: white; border-color: rgba(255,255,255,0.2);">
+                        ✓ Mengkomunikasikannya dengan jelas ke AI
+                    </div>
+                    <div class="list-item" style="color: white; border-color: rgba(255,255,255,0.2);">
+                        ✓ Mengedit dan refine hasil AI
+                    </div>
+                    <div class="list-item" style="color: white; border-color: rgba(255,255,255,0.2);">
+                        ✓ Optimize konten untuk hasil maksimal
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 15: Penutup -->
+        <div class="slide accent-slide">
+            <div class="slide-content">
+                <div class="big-icon">🚀</div>
+                <h1 class="highlight-text">SIAP MEMULAI?</h1>
+                <p class="subtitle" style="color: rgba(255,255,255,0.9); font-size: 20px; margin-top: 20px;">
+                    Setiap content creator sukses yang kamu lihat di TikTok dan Instagram<br>pasti mulai dari sini juga.
+                </p>
+                
+                <div style="background: rgba(255,255,255,0.15); padding: 30px; border-radius: 15px; margin: 40px auto; max-width: 600px;">
+                    <p style="color: white; font-size: 18px; margin-bottom: 15px;">Yang membedakan hanya:</p>
+                    <h2 style="color: var(--gold); font-size: 28px; font-weight: 900;">
+                        KEMAUAN • KONSISTENSI • KREATIVITAS
+                    </h2>
+                </div>
+
+                <p style="color: white; font-size: 18px; font-weight: 700; margin-top: 40px;">
+                    Mari kita mulai perjalanan menguasai AI untuk kesuksesan bisnis UMKM!
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="nav-controls">
+        <button class="nav-btn" id="prevBtn" onclick="previousSlide()">←</button>
+        <div class="slide-counter">
+            <span id="currentSlide">1</span> / <span id="totalSlides">15</span>
+        </div>
+        <button class="nav-btn" id="nextBtn" onclick="nextSlide()">→</button>
+    </div>
+
+    <script>
+        let currentSlideIndex = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const currentSlideSpan = document.getElementById('currentSlide');
+
+        function updateSlide() {
+            slides.forEach((slide, index) => {
+                slide.classList.remove('active');
+                if (index === currentSlideIndex) {
+                    slide.classList.add('active');
+                }
+            });
+
+            currentSlideSpan.textContent = currentSlideIndex + 1;
+            prevBtn.disabled = currentSlideIndex === 0;
+            nextBtn.disabled = currentSlideIndex === totalSlides - 1;
+        }
+
+        function nextSlide() {
+            if (currentSlideIndex < totalSlides - 1) {
+                currentSlideIndex++;
+                updateSlide();
+            }
+        }
+
+        function previousSlide() {
+            if (currentSlideIndex > 0) {
+                currentSlideIndex--;
+                updateSlide();
+            }
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                e.preventDefault();
+                nextSlide();
+            } else if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                previousSlide();
+            }
+        });
+
+        // Initialize
+        updateSlide();
+
+        // Touch support for mobile
+        let touchStartX = 0;
+        let touchEndX = 0;
+
+        document.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+        });
+
+        document.addEventListener('touchend', (e) => {
+            touchEndX = e.changedTouches[0].screenX;
+            handleSwipe();
+        });
+
+        function handleSwipe() {
+            if (touchEndX < touchStartX - 50) {
+                nextSlide();
+            }
+            if (touchEndX > touchStartX + 50) {
+                previousSlide();
+            }
+        }
+    </script>
+</body>
+</html>
